@@ -6,7 +6,7 @@ class Release(Enum):
     TRIXIE = "trixie"
 
     # SystemCore
-    RELEASE_150 = "150"
+    RELEASE_220 = "220"
 
     def __str__(self):
         return self.value

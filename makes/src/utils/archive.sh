@@ -37,11 +37,36 @@ strip_toolchain() {
     else
         warn "Cannot find proper strip command"
     fi
+    if [ -x "${AR}" ]; then
+        AR_CMD="${AR}"
+    elif [ -e "/usr/bin/llvm-ar" ]; then
+        # LLVM ar is architecture agnostic
+        AR_CMD="/usr/bin/llvm-ar"
+    elif [ -x "${TREEIN_DIR}/${TOOLCHAIN_NAME}/${TARGET_TUPLE}/bin/ar" ]; then
+        AR_CMD="${TREEIN_DIR}/${TOOLCHAIN_NAME}/${TARGET_TUPLE}/bin/ar"
+    else
+        warn "Cannot find proper strip command"
+    fi
 
     SYSROOT="${TREEIN_DIR}/${TOOLCHAIN_NAME}/${TARGET_TUPLE}/sysroot"
     for lib in ${SYSROOT}/lib64/* ${SYSROOT}/*/*/* ${SYSROOT}/usr/lib/*/*/*/*; do
         if file "${lib}" | grep -qiF -e "elf "; then
             "${STRIP_CMD}" -S "${lib}" || die "Could not strip ${lib}"
+        elif file "${lib}" | grep -qiF -e "ar archive"; then
+            # Clean up before starting again in case of failure
+            rm -rf /tmp/opensdk/
+            TMP_DIR=/tmp/opensdk/$(basename "${lib}")
+            mkdir -p "${TMP_DIR}" || die "Could not create temporary directory for ${lib}"
+            "${AR_CMD}" x --output="${TMP_DIR}" "${lib}" || die "Could not extract ${lib}"
+            # Some archives are empty, so skip to the end if there's nothing to strip
+            if [ -n "$(ls ${TMP_DIR})" ]; then
+                for obj in ${TMP_DIR}/**; do
+                    "${STRIP_CMD}" -S "${obj}" || die "Could not strip ${obj}"
+                done
+                chmod u+w "${lib}"
+                "${AR_CMD}" rcs "${lib}" "${TMP_DIR}"/**  || die "Could not re-archive ${lib}"
+            fi
+            rm -rf "${TMP_DIR}" || die "Could not delete temporary directory for ${lib}"
         fi
     done
     TREEOUT_TEMPLATE="${TARGET_PORT}-${TOOLCHAIN_NAME}-${V_YEAR}-${WPI_HOST_TUPLE}-Toolchain-${V_GCC}"

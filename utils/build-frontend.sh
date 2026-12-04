@@ -97,5 +97,6 @@ ${MAKE} \
 if [ "$WPI_TARGET" == "systemcore" ]; then
     export SUFFIX="-debug"
     export STRIP="/usr/bin/aarch64-linux-gnu-strip"
+    export AR="/usr/bin/aarch64-linux-gnu-ar"
 fi
 ${MAKE} pkg

@@ -16,7 +16,7 @@ def get_repo_url(distro: Distro, arch: Arch):
 def get_repo_url_adv(distro: Distro, arch: Arch, release: Release):
     repo = get_repo_url(distro, arch)
     if distro == Distro.SYSTEMCORE:
-        return "{}/limelightosr-2027.0.0-beta15-{}".format(repo, release)
+        return "{}/limelightosr-{}".format(repo, release)
     return "{}/dists/{}/main/binary-{}".format(repo, release, arch)
 
 def get_repo_packages_url(distro: Distro, arch: Arch, release: Release):

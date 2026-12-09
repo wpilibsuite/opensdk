@@ -40,7 +40,9 @@ strip_toolchain() {
 
     SYSROOT="${TREEIN_DIR}/${TOOLCHAIN_NAME}/${TARGET_TUPLE}/sysroot"
     for lib in ${SYSROOT}/lib64/* ${SYSROOT}/*/*/* ${SYSROOT}/usr/lib/*/*/*/*; do
-        if file "${lib}" | grep -qiF -e "elf "; then
+        chmod u+w "${lib}"
+        # Include extra space with elf to not falsely match libelf
+        if file "${lib}" | grep -qiF -e "ar archive" -e "elf "; then
             "${STRIP_CMD}" -S "${lib}" || die "Could not strip ${lib}"
         fi
     done

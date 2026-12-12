@@ -50,7 +50,6 @@ SYSTEMCORE_TO_DELETE = [
     "usr/include/dbus-1.0",
     "usr/include/eigen3",
     "usr/include/e2p",
-    "usr/include/elf.h",
     "usr/include/elfutils",
     "usr/include/ext2fs",
     "usr/include/flatbuffers",

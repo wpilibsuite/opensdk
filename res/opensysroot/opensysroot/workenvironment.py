@@ -255,7 +255,6 @@ SYSTEMCORE_GLOBS_TO_DELETE = [
     "usr/lib/libudev*",
     "usr/lib/libunistring*",
     "usr/lib/libutf8*", # upb dep
-    "usr/lib/libutil*",
     "usr/lib/libuv*",
     "usr/lib/libv4l*",
     "usr/lib/libwebsockets*",
